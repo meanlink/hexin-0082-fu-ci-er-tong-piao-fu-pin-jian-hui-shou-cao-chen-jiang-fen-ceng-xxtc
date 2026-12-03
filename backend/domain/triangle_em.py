@@ -18,6 +18,22 @@ def responsibilities(readings,modes,weights):
     return bins/total[:,None],float(np.log(total).sum())
 
 
+def combine(readings,modes,weights):
+    points=np.asarray(readings,dtype=float)
+    scores=[]
+    for (a,b),mode,weight in zip(SUPPORT,modes,weights,strict=True):
+        density=np.maximum(pdf(points,a,mode,b),1e-15)
+        scores.append(np.log(max(weight,1e-15))+np.log(density).sum())
+    scores=np.asarray(scores)-max(scores)
+    factors=np.exp(scores)
+    return factors/factors.sum()
+
+
+def classify(probabilities):
+    shallow,deep=probabilities
+    return "shallow" if shallow>=.68 else "deep" if deep>=.68 else "middle"
+
+
 def fit(observations):
     depths=np.asarray(observations,dtype=float)
     modes,weights=np.array([.22,.77]),np.array([.5,.5])
